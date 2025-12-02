@@ -60,6 +60,48 @@ const pets = [
     descricao: "Cadela castrada, muito dócil com crianças, desapareceu durante passeio",
     coordenadas: { lat: -21.3667, lng: -45.5167 },
   },
+  {
+    id: 4,
+    nome: "Mimi",
+    tipo: "perdido",
+    especie: "Gato",
+    raca: "Persa",
+    cor: "Branco",
+    local: "Três Corações - MG",
+    data: "2024-01-12",
+    foto: "/pet-mimi.jpg",
+    contato: "(35) 66666-4444",
+    descricao: "Gata castrada, muito tímida, desapareceu do quintal de casa",
+    coordenadas: { lat: -21.6939, lng: -45.2528 },
+  },
+  {
+    id: 5,
+    nome: "Bob",
+    tipo: "encontrado",
+    especie: "Cão",
+    raca: "Poodle",
+    cor: "Branco",
+    local: "Três Pontas - MG",
+    data: "2024-01-11",
+    foto: "/pet-bob.jpg",
+    contato: "(35) 55555-5555",
+    descricao: "Encontrado na praça central, bem cuidado e com coleira",
+    coordenadas: { lat: -21.3667, lng: -45.5167 },
+  },
+  {
+    id: 6,
+    nome: "Thor",
+    tipo: "perdido",
+    especie: "Cão",
+    raca: "Pastor Alemão",
+    cor: "Preto e marrom",
+    local: "Campos Gerais - MG",
+    data: "2024-01-10",
+    foto: "/pet-thor.jpg",
+    contato: "(35) 44444-6666",
+    descricao: "Cão grande, muito protetor, desapareceu durante tempestade",
+    coordenadas: { lat: -21.2417, lng: -45.775 },
+  },
 ];
 
 const stats = {
@@ -156,6 +198,32 @@ app.get('/api/pets/filter', (req, res) => {
   }
   
   res.render('partials/pet-list', { pets: filteredPets });
+});
+
+// API JSON para o mapa (retorna dados dos pets)
+app.get('/api/pets/mapa', (req, res) => {
+  const { tipo, especie } = req.query;
+  
+  let filteredPets = pets;
+  if (tipo && tipo !== 'todos') {
+    filteredPets = filteredPets.filter(p => p.tipo === tipo);
+  }
+  if (especie && especie !== 'todos') {
+    filteredPets = filteredPets.filter(p => p.especie === especie);
+  }
+  
+  // Retorna apenas os dados necessários para o mapa
+  const petsMapa = filteredPets.map(pet => ({
+    id: pet.id,
+    nome: pet.nome,
+    tipo: pet.tipo,
+    especie: pet.especie,
+    foto: pet.foto,
+    local: pet.local,
+    coordenadas: pet.coordenadas
+  }));
+  
+  res.json(petsMapa);
 });
 
 // Iniciar servidor

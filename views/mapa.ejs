@@ -1,6 +1,9 @@
 <% const title = 'Mapa de Pets'; %>
 <%- include('layout-start', { title }) %>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <div class="min-vh-100 bg-light">
   <div class="container py-4">
     <div class="mb-4">
@@ -15,10 +18,10 @@
         <span class="fw-semibold">Filtros</span>
       </div>
       <div class="card-body">
-        <form hx-get="/api/pets/filter" hx-target="#pet-list" hx-trigger="change" class="row g-3">
+        <form id="filtros-form" class="row g-3">
           <div class="col-md-3">
             <label class="form-label">Tipo</label>
-            <select name="tipo" class="form-select">
+            <select name="tipo" id="filtro-tipo" class="form-select">
               <option value="todos" <%= filtros.tipo === 'todos' ? 'selected' : '' %>>Todos</option>
               <option value="perdido" <%= filtros.tipo === 'perdido' ? 'selected' : '' %>>Perdidos</option>
               <option value="encontrado" <%= filtros.tipo === 'encontrado' ? 'selected' : '' %>>Encontrados</option>
@@ -26,7 +29,7 @@
           </div>
           <div class="col-md-3">
             <label class="form-label">Espécie</label>
-            <select name="especie" class="form-select">
+            <select name="especie" id="filtro-especie" class="form-select">
               <option value="todos" <%= filtros.especie === 'todos' ? 'selected' : '' %>>Todas</option>
               <option value="Cão" <%= filtros.especie === 'Cão' ? 'selected' : '' %>>Cães</option>
               <option value="Gato" <%= filtros.especie === 'Gato' ? 'selected' : '' %>>Gatos</option>
@@ -35,16 +38,16 @@
           </div>
           <div class="col-md-3">
             <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Nome, local...">
+            <input type="text" id="buscar-input" class="form-control" placeholder="Nome, local...">
           </div>
           <div class="col-md-3">
             <label class="form-label">&nbsp;</label>
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-primary w-100">
+              <button type="button" id="btn-mapa" class="btn btn-primary w-100 active">
                 <i class="bi bi-map me-1"></i>
                 Mapa
               </button>
-              <button type="button" class="btn btn-outline-secondary w-100">
+              <button type="button" id="btn-lista" class="btn btn-outline-secondary w-100">
                 <i class="bi bi-list me-1"></i>
                 Lista
               </button>
@@ -54,39 +57,34 @@
       </div>
     </div>
     
-    <!-- Mapa/Lista -->
-    <div id="pet-list">
-      <div class="card">
-        <div class="card-body p-0">
-          <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px; background: linear-gradient(135deg, #d4edda 0%, #cfe2ff 100%);">
-            <div class="text-center">
-              <i class="bi bi-geo-alt text-success" style="font-size: 4rem;"></i>
-              <h3 class="mt-3">Mapa Interativo</h3>
-              <p class="text-muted">Aqui seria exibido um mapa interativo com os marcadores dos pets</p>
-              <div class="d-flex justify-content-center gap-4 mt-4">
-                <div class="d-flex align-items-center gap-2">
-                  <div class="bg-danger rounded-circle" style="width: 16px; height: 16px;"></div>
-                  <span class="small">Pets Perdidos</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <div class="bg-success rounded-circle" style="width: 16px; height: 16px;"></div>
-                  <span class="small">Pets Encontrados</span>
-                </div>
-              </div>
-            </div>
+    <!-- Mapa -->
+    <div id="mapa-container" class="card mb-4">
+      <div class="card-body p-0">
+        <div id="map" style="height: 500px; width: 100%; border-radius: 0.375rem;"></div>
+      </div>
+      <div class="card-footer">
+        <div class="d-flex justify-content-center gap-4">
+          <div class="d-flex align-items-center gap-2">
+            <div class="bg-danger rounded-circle" style="width: 16px; height: 16px; border: 2px solid white; box-shadow: 0 0 0 1px rgba(0,0,0,0.2);"></div>
+            <span class="small">Pets Perdidos</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="bg-success rounded-circle" style="width: 16px; height: 16px; border: 2px solid white; box-shadow: 0 0 0 1px rgba(0,0,0,0.2);"></div>
+            <span class="small">Pets Encontrados</span>
           </div>
         </div>
       </div>
-      
-      <div class="mt-4">
-        <h4 class="mb-3">Lista de Pets</h4>
-        <div class="row g-4">
-          <% pets.forEach(function(pet) { %>
-            <div class="col-md-6">
-              <%- include('partials/pet-card', { pet: pet }) %>
-            </div>
-          <% }); %>
-        </div>
+    </div>
+    
+    <!-- Lista (inicialmente oculta) -->
+    <div id="lista-container" class="d-none">
+      <h4 class="mb-3">Lista de Pets</h4>
+      <div id="pet-list" class="row g-4">
+        <% pets.forEach(function(pet) { %>
+          <div class="col-md-6">
+            <%- include('partials/pet-card', { pet: pet }) %>
+          </div>
+        <% }); %>
       </div>
     </div>
     
@@ -105,5 +103,177 @@
     </div>
   </div>
 </div>
+
+<script>
+let map;
+let markers = [];
+let viewMode = 'mapa';
+
+// Dados dos pets do servidor (vazio inicialmente, será carregado via API)
+let petsData = [];
+
+// Inicializar mapa
+function initMap() {
+  // Centro do mapa (Lavras - MG)
+  map = L.map('map').setView([-21.2454, -45.0009], 10);
+  
+  // Adicionar tile layer (OpenStreetMap)
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+  
+  // Carregar pets iniciais
+  loadPets();
+}
+
+// Criar ícone personalizado
+function createIcon(tipo) {
+  const color = tipo === 'perdido' ? 'red' : 'green';
+  return L.divIcon({
+    className: 'custom-marker',
+    html: `<div style="
+      background-color: ${color};
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 3px solid white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+    ">
+      <div style="
+        transform: rotate(45deg);
+        color: white;
+        font-size: 16px;
+        line-height: 24px;
+        text-align: center;
+        font-weight: bold;
+      ">🐾</div>
+    </div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 30],
+    popupAnchor: [0, -30]
+  });
+}
+
+// Atualizar marcadores no mapa
+function updateMapMarkers(pets) {
+  // Remover marcadores antigos
+  markers.forEach(marker => map.removeLayer(marker));
+  markers = [];
+  
+  if (pets.length === 0) {
+    // Mostrar mensagem se não houver pets
+    return;
+  }
+  
+  // Adicionar novos marcadores
+  pets.forEach(pet => {
+    if (pet.coordenadas && pet.coordenadas.lat && pet.coordenadas.lng) {
+      const icon = createIcon(pet.tipo);
+      const marker = L.marker([pet.coordenadas.lat, pet.coordenadas.lng], { icon: icon })
+        .addTo(map)
+        .bindPopup(`
+          <div style="min-width: 200px;">
+            <img src="${pet.foto || '/placeholder.svg'}" 
+                 alt="${pet.nome}" 
+                 style="width: 100%; height: 120px; object-fit: cover; border-radius: 4px; margin-bottom: 8px;">
+            <h6 style="margin: 0 0 4px 0; font-weight: bold;">${pet.nome}</h6>
+            <p style="margin: 0 0 4px 0; color: #666; font-size: 0.9em;">${pet.local}</p>
+            <span class="badge ${pet.tipo === 'perdido' ? 'bg-danger' : 'bg-success'}" style="margin-bottom: 8px;">
+              ${pet.tipo === 'perdido' ? '🔍 Perdido' : '🐾 Encontrado'}
+            </span>
+            <br>
+            <a href="/pet/${pet.id}" class="btn btn-sm btn-primary mt-2 w-100">Ver Detalhes</a>
+          </div>
+        `);
+      
+      markers.push(marker);
+    }
+  });
+  
+  // Ajustar zoom para mostrar todos os marcadores
+  if (markers.length > 0) {
+    const group = new L.featureGroup(markers);
+    map.fitBounds(group.getBounds().pad(0.1));
+  }
+}
+
+// Carregar pets filtrados
+async function loadPets() {
+  const tipo = document.getElementById('filtro-tipo').value;
+  const especie = document.getElementById('filtro-especie').value;
+  
+  try {
+    const response = await fetch(`/api/pets/mapa?tipo=${tipo}&especie=${especie}`);
+    const pets = await response.json();
+    petsData = pets; // Atualizar dados globais
+    
+    if (viewMode === 'mapa') {
+      updateMapMarkers(pets);
+    } else {
+      // Atualizar lista via HTMX
+      if (typeof htmx !== 'undefined') {
+        htmx.ajax('GET', `/api/pets/filter?tipo=${tipo}&especie=${especie}`, {
+          target: '#pet-list',
+          swap: 'innerHTML'
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Erro ao carregar pets:', error);
+  }
+}
+
+// Toggle entre mapa e lista
+document.getElementById('btn-mapa').addEventListener('click', () => {
+  viewMode = 'mapa';
+  document.getElementById('mapa-container').classList.remove('d-none');
+  document.getElementById('lista-container').classList.add('d-none');
+  document.getElementById('btn-mapa').classList.add('active');
+  document.getElementById('btn-lista').classList.remove('active');
+  loadPets();
+});
+
+document.getElementById('btn-lista').addEventListener('click', () => {
+  viewMode = 'lista';
+  document.getElementById('mapa-container').classList.add('d-none');
+  document.getElementById('lista-container').classList.remove('d-none');
+  document.getElementById('btn-lista').classList.add('active');
+  document.getElementById('btn-mapa').classList.remove('active');
+  loadPets();
+});
+
+// Event listeners para filtros
+document.getElementById('filtro-tipo').addEventListener('change', loadPets);
+document.getElementById('filtro-especie').addEventListener('change', loadPets);
+
+// Busca em tempo real (debounce)
+let searchTimeout;
+document.getElementById('buscar-input').addEventListener('input', (e) => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    // Implementar busca se necessário
+    loadPets();
+  }, 500);
+});
+
+// Inicializar quando a página carregar
+document.addEventListener('DOMContentLoaded', () => {
+  initMap();
+});
+</script>
+
+<style>
+.custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+#map {
+  z-index: 1;
+}
+</style>
 
 <%- include('layout-end') %>

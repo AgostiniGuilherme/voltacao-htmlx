@@ -188,16 +188,19 @@ Os arquivos `.ejs` são templates que geram HTML dinâmico:
 - **HTMX** - Biblioteca para interatividade sem JavaScript complexo
 - **Bootstrap 5** - Framework CSS para design responsivo
 - **Bootstrap Icons** - Ícones do Bootstrap
+- **Leaflet** - Biblioteca JavaScript para mapas interativos
 
 ## 🌟 Funcionalidades Implementadas
 
 - ✅ **Página inicial** com estatísticas e casos recentes
-- ✅ **Mapa de pets** perdidos/encontrados
+- ✅ **Mapa interativo** com Leaflet mostrando pets perdidos/encontrados
+- ✅ **Marcadores personalizados** no mapa com popups informativos
 - ✅ **Cadastro de pets** (perdidos e encontrados)
 - ✅ **Detalhes do pet** com informações completas
 - ✅ **Sistema de login** (estrutura básica)
 - ✅ **Página sobre** o projeto
-- ✅ **Filtros dinâmicos** usando HTMX
+- ✅ **Filtros dinâmicos** usando HTMX que atualizam o mapa em tempo real
+- ✅ **Toggle entre mapa e lista** de visualização
 - ✅ **Design responsivo** que funciona em mobile e desktop
 
 ## 🔄 Diferenças da Versão Original (Next.js)
