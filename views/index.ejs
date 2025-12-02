@@ -1,0 +1,166 @@
+<% 
+  const title = 'Início';
+  const recentCases = pets.slice(0, 3);
+%>
+<%- include('layout-start', { title }) %>
+
+<div class="min-vh-100 bg-light bg-gradient">
+  <!-- Hero Section -->
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="badge bg-success-subtle text-success-emphasis mb-3">🐾 Reunindo pets as suas famílias</span>
+        <h2 class="display-4 fw-bold mb-4">
+          Encontre seu <span class="text-success">melhor amigo</span>
+        </h2>
+        <p class="lead text-muted mb-5 mx-auto" style="max-width: 700px;">
+          Uma plataforma colaborativa para reunir pets perdidos com suas famílias. Cadastre, compartilhe e ajude a
+          comunidade a encontrar seus companheiros.
+        </p>
+        
+        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center mb-5">
+          <a href="/cadastrar" class="btn btn-success btn-lg px-5">
+            <i class="bi bi-heart-pulse me-2"></i>
+            Cadastrar Pet Perdido
+          </a>
+          <a href="/mapa" class="btn btn-outline-success btn-lg px-5">
+            <i class="bi bi-geo-alt me-2"></i>
+            Ver Mapa
+          </a>
+        </div>
+        
+        <!-- Stats -->
+        <div class="row g-4 mb-5" style="max-width: 900px; margin: 0 auto;">
+          <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+              <div class="card-body">
+                <div class="display-6 fw-bold text-success mb-2"><%= stats.totalPets %></div>
+                <div class="text-muted">Pets Cadastrados</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+              <div class="card-body">
+                <div class="display-6 fw-bold text-primary mb-2"><%= stats.foundPets %></div>
+                <div class="text-muted">Pets Encontrados</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+              <div class="card-body">
+                <div class="display-6 fw-bold text-warning mb-2"><%= stats.activeCases %></div>
+                <div class="text-muted">Casos Ativos</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="card h-100 text-center">
+              <div class="card-body">
+                <div class="display-6 fw-bold text-info mb-2"><%= stats.users %></div>
+                <div class="text-muted">Usuários Ativos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Features -->
+  <section class="py-5 bg-white">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h3 class="fw-bold mb-3">Como Funciona</h3>
+        <p class="text-muted mx-auto" style="max-width: 600px;">
+          Nossa plataforma conecta pessoas que perderam seus pets com aquelas que os encontraram
+        </p>
+      </div>
+      
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body p-4">
+              <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                <i class="bi bi-search fs-3 text-success"></i>
+              </div>
+              <h5 class="card-title">Cadastre seu Pet</h5>
+              <p class="card-text text-muted">
+                Registre informações detalhadas do seu pet perdido ou encontrado com fotos e localização
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body p-4">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                <i class="bi bi-geo-alt fs-3 text-primary"></i>
+              </div>
+              <h5 class="card-title">Visualize no Mapa</h5>
+              <p class="card-text text-muted">
+                Veja todos os casos em um mapa interativo e encontre pets próximos à sua região
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body p-4">
+              <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                <i class="bi bi-heart fs-3 text-info"></i>
+              </div>
+              <h5 class="card-title">Conecte e Reencontre</h5>
+              <p class="card-text text-muted">
+                Nossa IA sugere possíveis matches e facilita o contato entre as pessoas
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Recent Cases -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">Casos Recentes</h3>
+        <a href="/casos" class="btn btn-outline-secondary">Ver Todos</a>
+      </div>
+      
+      <div class="row g-4">
+        <% recentCases.forEach(function(pet) { %>
+          <div class="col-md-4">
+            <%- include('partials/pet-card', { pet: pet, showActions: false }) %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  
+  <!-- CTA Section -->
+  <section class="py-5 bg-success text-white">
+    <div class="container text-center">
+      <h3 class="fw-bold mb-3">Faça Parte da Nossa Comunidade</h3>
+      <p class="lead mb-4" style="color: rgba(255,255,255,0.9);">
+        Cadastre-se para receber alertas de pets perdidos na sua região e ajude a reunir mais famílias
+      </p>
+      <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+        <a href="/cadastro" class="btn btn-light btn-lg">
+          <i class="bi bi-people me-2"></i>
+          Criar Conta
+        </a>
+        <a href="/alertas" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-bell me-2"></i>
+          Configurar Alertas
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<%- include('layout-end') %>

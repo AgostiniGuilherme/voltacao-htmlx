@@ -1,0 +1,268 @@
+<% const title = 'Cadastrar Pet'; %>
+<%- include('layout-start', { title }) %>
+
+<div class="min-vh-100 bg-light">
+  <div class="container py-4">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-2">Cadastrar Pet</h2>
+      <p class="text-muted">Preencha as informações abaixo para ajudar a comunidade a encontrar seu pet</p>
+    </div>
+    
+    <ul class="nav nav-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="perdido-tab" data-bs-toggle="tab" data-bs-target="#perdido" type="button">
+          🔍 Pet Perdido
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="encontrado-tab" data-bs-toggle="tab" data-bs-target="#encontrado" type="button">
+          🐾 Pet Encontrado
+        </button>
+      </li>
+    </ul>
+    
+    <div class="tab-content">
+      <!-- Tab Pet Perdido -->
+      <div class="tab-pane fade show active" id="perdido" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <span class="text-danger">🚨</span>
+              Cadastrar Pet Perdido
+            </h5>
+            <small class="text-muted">Forneça o máximo de informações possível para aumentar as chances de encontrar seu pet</small>
+          </div>
+          <div class="card-body">
+            <form hx-post="/api/pets" hx-swap="none" hx-on::after-request="if(event.detail.successful) { alert('Pet cadastrado com sucesso!'); window.location.href='/mapa'; }">
+              <input type="hidden" name="tipo" value="perdido">
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Nome do Pet *</label>
+                  <input type="text" class="form-control" name="nome" placeholder="Ex: Luna, Max, Bella..." required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Espécie *</label>
+                  <select class="form-select" name="especie" required>
+                    <option value="">Selecione a espécie</option>
+                    <option value="Cão">Cão</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Pássaro">Pássaro</option>
+                    <option value="Outro">Outro</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-4">
+                  <label class="form-label">Raça</label>
+                  <input type="text" class="form-control" name="raca" placeholder="Ex: Labrador, SRD...">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Porte</label>
+                  <select class="form-select" name="porte">
+                    <option value="">Selecione o porte</option>
+                    <option value="Pequeno">Pequeno</option>
+                    <option value="Médio">Médio</option>
+                    <option value="Grande">Grande</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cor Principal</label>
+                  <input type="text" class="form-control" name="cor" placeholder="Ex: Marrom, Preto...">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Descrição Detalhada *</label>
+                <textarea class="form-control" name="descricao" rows="4" 
+                          placeholder="Descreva características marcantes, comportamento, se estava usando coleira, etc." required></textarea>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Data do Desaparecimento *</label>
+                  <input type="date" class="form-control" name="data" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Horário Aproximado</label>
+                  <input type="time" class="form-control" name="horario">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Local do Desaparecimento *</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" name="local" placeholder="Endereço ou ponto de referência" required>
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-geo-alt"></i>
+                  </button>
+                </div>
+                <small class="text-muted">Clique no ícone do mapa para selecionar a localização exata</small>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Fotos do Pet *</label>
+                <input type="file" class="form-control" name="fotos" multiple accept="image/*">
+                <small class="text-muted">Adicione fotos recentes e claras do seu pet. Máximo 6 fotos.</small>
+              </div>
+              
+              <hr class="my-4">
+              
+              <h6 class="mb-3">Informações de Contato</h6>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Seu Nome *</label>
+                  <input type="text" class="form-control" name="responsavelNome" placeholder="Nome completo" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Telefone *</label>
+                  <input type="tel" class="form-control" name="contato" placeholder="(11) 99999-9999" required>
+                </div>
+              </div>
+              
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" class="form-control" name="email" placeholder="seu@email.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">WhatsApp</label>
+                  <input type="tel" class="form-control" name="whatsapp" placeholder="(11) 99999-9999">
+                </div>
+              </div>
+              
+              <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-danger flex-fill">Cadastrar Pet Perdido</button>
+                <button type="button" class="btn btn-outline-secondary flex-fill">Salvar Rascunho</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tab Pet Encontrado -->
+      <div class="tab-pane fade" id="encontrado" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <span class="text-success">🐾</span>
+              Cadastrar Pet Encontrado
+            </h5>
+            <small class="text-muted">Ajude um pet a voltar para casa fornecendo informações sobre onde foi encontrado</small>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info mb-4">
+              <strong>Encontrou um pet?</strong>
+              Preencha as informações abaixo e nossa plataforma tentará fazer o match com pets perdidos cadastrados.
+            </div>
+            
+            <form hx-post="/api/pets" hx-swap="none" hx-on::after-request="if(event.detail.successful) { alert('Pet cadastrado com sucesso!'); window.location.href='/mapa'; }">
+              <input type="hidden" name="tipo" value="encontrado">
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Espécie *</label>
+                  <select class="form-select" name="especie" required>
+                    <option value="">Selecione a espécie</option>
+                    <option value="Cão">Cão</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Pássaro">Pássaro</option>
+                    <option value="Outro">Outro</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Porte Aproximado</label>
+                  <select class="form-select" name="porte">
+                    <option value="">Selecione o porte</option>
+                    <option value="Pequeno">Pequeno</option>
+                    <option value="Médio">Médio</option>
+                    <option value="Grande">Grande</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Descrição do Pet *</label>
+                <textarea class="form-control" name="descricao" rows="4" 
+                          placeholder="Descreva a aparência, comportamento, se estava usando coleira, estado de saúde, etc." required></textarea>
+              </div>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Data que Encontrou *</label>
+                  <input type="date" class="form-control" name="data" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Horário Aproximado</label>
+                  <input type="time" class="form-control" name="horario">
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Local onde Encontrou *</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" name="local" placeholder="Endereço ou ponto de referência" required>
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-geo-alt"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Situação Atual do Pet</label>
+                <select class="form-select" name="situacao">
+                  <option value="">Onde está o pet agora?</option>
+                  <option value="comigo">Está comigo</option>
+                  <option value="veterinario">No veterinário</option>
+                  <option value="abrigo">Em abrigo/ONG</option>
+                  <option value="conhecido">Com conhecido</option>
+                  <option value="solto">Ainda solto na rua</option>
+                </select>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Fotos do Pet Encontrado *</label>
+                <input type="file" class="form-control" name="fotos" multiple accept="image/*">
+              </div>
+              
+              <hr class="my-4">
+              
+              <h6 class="mb-3">Suas Informações de Contato</h6>
+              
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label">Seu Nome *</label>
+                  <input type="text" class="form-control" name="responsavelNome" placeholder="Nome completo" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Telefone *</label>
+                  <input type="tel" class="form-control" name="contato" placeholder="(11) 99999-9999" required>
+                </div>
+              </div>
+              
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" class="form-control" name="email" placeholder="seu@email.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">WhatsApp</label>
+                  <input type="tel" class="form-control" name="whatsapp" placeholder="(11) 99999-9999">
+                </div>
+              </div>
+              
+              <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-success flex-fill">Cadastrar Pet Encontrado</button>
+                <button type="button" class="btn btn-outline-secondary flex-fill">Salvar Rascunho</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('layout-end') %>

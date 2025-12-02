@@ -1,0 +1,7 @@
+<div class="row g-4">
+  <% pets.forEach(function(pet) { %>
+    <div class="col-md-6">
+      <%- include('pet-card', { pet: pet }) %>
+    </div>
+  <% }); %>
+</div>

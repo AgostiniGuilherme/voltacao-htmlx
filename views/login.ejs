@@ -1,0 +1,101 @@
+<% const title = 'Login'; %>
+<%- include('layout-start', { title }) %>
+
+<div class="min-vh-100 bg-light bg-gradient d-flex align-items-center py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="text-center mb-4">
+          <a href="/" class="text-decoration-none text-success d-inline-flex align-items-center mb-3">
+            <i class="bi bi-arrow-left me-2"></i>
+            Voltar ao início
+          </a>
+          <h2 class="fw-bold mb-2">Bem-vindo de volta!</h2>
+          <p class="text-muted">Entre na sua conta para gerenciar seus pets</p>
+        </div>
+        
+        <div class="card shadow">
+          <div class="card-header">
+            <h5 class="mb-0">Entrar na sua conta</h5>
+            <small class="text-muted">Digite suas credenciais para acessar o sistema</small>
+          </div>
+          <div class="card-body">
+            <form hx-post="/api/login" hx-swap="none" hx-on::after-request="if(event.detail.successful) window.location.href='/dashboard'">
+              <div class="mb-3">
+                <label class="form-label">E-mail</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" name="email" placeholder="seu@email.com" required>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input type="password" class="form-control" name="password" placeholder="Sua senha" required>
+                  <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="remember" name="rememberMe">
+                  <label class="form-check-label" for="remember">Lembrar de mim</label>
+                </div>
+                <a href="/recuperar-senha" class="text-decoration-none text-success">Esqueceu a senha?</a>
+              </div>
+              
+              <button type="submit" class="btn btn-success w-100 mb-3">Entrar</button>
+              
+              <div class="text-center position-relative my-4">
+                <hr>
+                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 small text-muted">Ou continue com</span>
+              </div>
+              
+              <div class="row g-2">
+                <div class="col-6">
+                  <button type="button" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-google me-2"></i>
+                    Google
+                  </button>
+                </div>
+                <div class="col-6">
+                  <button type="button" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-facebook me-2"></i>
+                    Facebook
+                  </button>
+                </div>
+              </div>
+            </form>
+            
+            <div class="text-center mt-4">
+              <p class="text-muted mb-0">
+                Não tem uma conta? 
+                <a href="/cadastro" class="text-success text-decoration-none fw-semibold">Cadastre-se gratuitamente</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword(btn) {
+  const input = btn.previousElementSibling;
+  const icon = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+
+<%- include('layout-end') %>

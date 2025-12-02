@@ -1,0 +1,152 @@
+<% const title = pet.nome; %>
+<%- include('layout-start', { title }) %>
+
+<div class="min-vh-100 bg-light">
+  <div class="container py-4">
+    <div class="mb-4">
+      <a href="/mapa" class="text-decoration-none text-success d-inline-flex align-items-center mb-3">
+        <i class="bi bi-arrow-left me-2"></i>
+        Voltar ao mapa
+      </a>
+      
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h1 class="fw-bold mb-2"><%= pet.nome %></h1>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge <%= pet.tipo === 'perdido' ? 'bg-danger' : 'bg-success' %>">
+              <%= pet.tipo === 'perdido' ? '🔍 Pet Perdido' : '🐾 Pet Encontrado' %>
+            </span>
+            <span class="text-muted">•</span>
+            <span class="text-muted"><%= pet.especie %> • <%= pet.raca || 'SRD' %></span>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-heart me-1"></i>
+            Favoritar
+          </button>
+          <button class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-flag me-1"></i>
+            Reportar
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row g-4">
+      <!-- Coluna Principal -->
+      <div class="col-lg-8">
+        <!-- Foto -->
+        <div class="card mb-4">
+          <img src="<%= pet.foto || '/placeholder.svg' %>" 
+               alt="<%= pet.nome %>" 
+               class="card-img-top" 
+               style="height: 400px; object-fit: cover;">
+        </div>
+        
+        <!-- Descrição -->
+        <div class="card mb-4">
+          <div class="card-header d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <span class="fw-semibold">Descrição</span>
+          </div>
+          <div class="card-body">
+            <p class="mb-0"><%= pet.descricao || 'Sem descrição disponível.' %></p>
+          </div>
+        </div>
+        
+        <!-- Características -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <span class="fw-semibold">Características</span>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Espécie:</span>
+                  <span class="fw-medium"><%= pet.especie %></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Raça:</span>
+                  <span class="fw-medium"><%= pet.raca || 'SRD' %></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Cor:</span>
+                  <span class="fw-medium"><%= pet.cor %></span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Data:</span>
+                  <span class="fw-medium"><%= new Date(pet.data).toLocaleDateString('pt-BR') %></span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Local:</span>
+                  <span class="fw-medium"><%= pet.local %></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Contato -->
+        <div class="card mb-4">
+          <div class="card-header text-center">
+            <h6 class="mb-0">Entre em Contato</h6>
+            <small class="text-muted">Viu este pet? Entre em contato com o responsável</small>
+          </div>
+          <div class="card-body">
+            <a href="tel:<%= pet.contato %>" class="btn btn-success w-100 mb-2">
+              <i class="bi bi-telephone me-2"></i>
+              Ligar: <%= pet.contato %>
+            </a>
+            <a href="https://wa.me/<%= pet.contato.replace(/[^0-9]/g, '') %>" 
+               target="_blank" 
+               class="btn btn-outline-success w-100 mb-2">
+              <i class="bi bi-whatsapp me-2"></i>
+              WhatsApp
+            </a>
+            <button class="btn btn-outline-secondary w-100" onclick="sharePet()">
+              <i class="bi bi-share me-2"></i>
+              Compartilhar
+            </button>
+          </div>
+        </div>
+        
+        <!-- Dicas -->
+        <div class="card bg-info bg-opacity-10 border-info">
+          <div class="card-header text-info">
+            <h6 class="mb-0">💡 Dicas Importantes</h6>
+          </div>
+          <div class="card-body text-info-emphasis small">
+            <p class="mb-2">• Sempre confirme a identidade do pet antes de entregar</p>
+            <p class="mb-2">• Peça fotos adicionais ou vídeos como prova</p>
+            <p class="mb-2">• Encontre-se em local público e seguro</p>
+            <p class="mb-0">• Em caso de dúvida, entre em contato conosco</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function sharePet() {
+  if (navigator.share) {
+    navigator.share({
+      title: '<%= pet.nome %> - Pet <%= pet.tipo %>',
+      text: '<%= pet.descricao %>',
+      url: window.location.href
+    });
+  } else {
+    navigator.clipboard.writeText(window.location.href);
+    alert('Link copiado para a área de transferência!');
+  }
+}
+</script>
+
+<%- include('layout-end') %>
